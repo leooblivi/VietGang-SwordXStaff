@@ -1,0 +1,38 @@
+﻿PHÁT HÀNH VIETGANG SWORDXSTAFF — dành cho chủ tool
+
+Bản hiện tại: v0.1.1. Repo: https://github.com/leooblivi/VietGang-SwordXStaff
+
+LẦN ĐẦU
+1. Repo công khai đã được tạo ở địa chỉ trên.
+2. Giải nén gói Source và đưa các file bên trong lên mục Code của repo.
+   Không đưa thư mục đang dùng cá nhân lên GitHub. File .gitignore đã loại
+   tiến độ, nhân vật, log, máy ảo và thiết lập riêng.
+3. Sửa GITHUB_REPOSITORY trong app_version.py thành tên-tài-khoản/tên-repo.
+   Nếu anh em đã dùng v0.1.0, tăng VERSION lên 0.1.1 trước khi phát hành tiếp.
+4. Để build bản Portable, dùng Python Windows x64 (đang kiểm tra với 3.14.7),
+   chạy CAI_DAT.cmd một lần để cài thư viện cho môi trường phát triển.
+   Sau đó chạy .venv\Scripts\python.exe build_portable.py.
+5. Trên GitHub: Releases → Draft a new release → tag vX.Y.Z theo VERSION.
+   Đính kèm bản -Portable.zip, bản .zip thường và SHA256SUMS.txt trong output.
+   Chọn Set as latest release, rồi Publish release.
+6. Gửi link Release cho guild. Member cũ chưa biết repo có thể nhập repo
+   một lần trong app, hoặc cài từ ZIP để nhận cấu hình repo được đóng gói.
+
+LẦN SAU
+1. Sửa code; tăng VERSION trong app_version.py, ví dụ 0.1.0 → 0.1.1.
+2. Kiểm tra rồi chạy .venv\Scripts\python.exe build_portable.py.
+3. Tạo Release v0.1.1, đính kèm ZIP đúng phiên bản và SHA256SUMS.txt mới.
+4. Member vào Phiên bản & cập nhật → kiểm tra → tải → dừng bot → cài.
+   Không cần cài lại Python; dữ liệu riêng được giữ nguyên.
+
+QUY ƯỚC
+- Tên file giữ đúng do bộ build tạo ra. Bản -Portable.zip dành cho người mới;
+  bản .zip thường dành cho cập nhật các bản cũ đã cài Python.
+- Tag GitHub và VERSION phải khớp. Không dùng pre-release cho bản chính thức.
+- Gói Source dành cho chủ tool sửa code, không phải gói cập nhật.
+- Updater hiện dành cho repo PUBLIC, không lưu token GitHub.
+- Nếu thay requirements.txt, trình cập nhật sẽ cài thư viện mới trước khi thay code.
+- App chỉ kiểm tra/tải khi người dùng bấm nút; không âm thầm cập nhật.
+
+Hướng dẫn GitHub chính thức:
+https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository

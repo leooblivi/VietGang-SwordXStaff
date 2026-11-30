@@ -1,0 +1,2 @@
+﻿v0.1.1
+Bản đầu cho guild: chạy ải, nhanh/bỏ Like, tùy chọn nhận quà, đồng bộ số lượt theo tuần, ước tính thời gian và cập nhật qua GitHub Releases hoặc ZIP.
