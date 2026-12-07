@@ -1,4 +1,4 @@
-﻿VIETGANG SWORDXSTAFF v0.3.0 — BẮT ĐẦU Ở ĐÂY
+﻿VIETGANG SWORDXSTAFF v0.3.1 — BẮT ĐẦU Ở ĐÂY
 Chạy Núi Cơ Thần · Khó hoặc Di Tích Cung Điện Biển · Thường / Khó trên Windows và LDPlayer 9.
 
 CÀI LẦN ĐẦU

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": "0.3.0",
+  "version": "0.3.1",
   "files": {
     "launcher.py": "f3136054ca21e359b1736b29bccc3593e80e3312e7b551de5aa7ef5766d7dcea",
     "bot_manager.py": "b192948a9286af22151e6af94a5210f5cd368e66321a27b467f3b9b5e640e064",
@@ -12,13 +12,13 @@
     "user_guide.py": "7ca4e08baf2994b7d9a1ebe4e5c6d63d4db5db22aeda33b5c05c8ba226296def",
     "requirements.txt": "9057733319dbf6383a4d8180cc3b945bb107de6fcad185e12b30cab755074f82",
     "HUONG_DAN.html": "1a73bde81fa9b79251c9927ab567f78db5954c661d77cdbb59c68876726cb914",
-    "app_version.py": "16b2de2374d63352430cc22926d45a82bc291ce6b493107d83328b9361ce7f2a",
+    "app_version.py": "442bf2f946ec888d1b6b818bdb1e0d109cdf24d82d044bd2227de77b91e42531",
     "update_ui.py": "6a0eb992e947844abcffb7ad3c5663c9fb25ecf1bab56d652088b733d2367fec",
     "update_helper.py": "af990c1c2255fac7b2c858c5a6e00131083f128ceae2b03c2d359f173b6ae4fd",
     "python_runtime.py": "680e0206301c41e98be9541caf06cfbb5d84ccd86ed87fa4bf7a5f7c7ba4d089",
     "start_tool.py": "7ddd11dd1ff2933a6a04063a2e8eab9a49106485ffb08ca0756ee46e80473c05",
     "app/adbtools.py": "c29775294d355b0d6b790525fbd35d4afc42367735dc1c110bb631751a121702",
-    "app/auto_pb.py": "24492406099c217fdd154cb3aaf305c887861cd7864879230dfbb5c3f64492bf",
+    "app/auto_pb.py": "8cd02985266c6c93f7640fb06b053c68076f9d6c7307f3f69baac9946d82bbbd",
     "app/run_control.py": "dc9119278c08fb404ca1f84785115bab37aae218d54f53a1e0d97626993ca771",
     "app/process_lock.py": "ae0b8f57257a77a959a528c1b0f570a3f3fe90200d4f05daa44b43eafd0d87ce",
     "app/round_history.py": "0879e6246dcb47f21eec1c817fe8d969dd5fc39f3a225e32b313e24bd7ed8d06",
@@ -35,9 +35,10 @@
     "app/recovery_watchdog.py": "1678f68591f72b3af5b5ffd33d8cac74e391fa6cf99df2ac261ce523b925829d",
     "app/reward_options.py": "5b8ec725717044efdecc677af3f2c90ebcc90046bc20d679e653adb1ff7ffe38",
     "app/app_updates.py": "09db45eebfe8b7e3d69757f12e34641dd4974ec9e701a58536a935bdf7adc645",
-    "app/templates/meta.json": "91182db248c482cc8dee1b2d4ead06a2a73a4e032eec91f13b34479ef1f787a5",
+    "app/templates/meta.json": "f7ede9c7377b480ca53dd557bd7c65e41b712eebc549204ae2793c2209889c8d",
     "app/templates/activity_book.png": "e7e0006b09e0230d18d1ff02cd881d03b2c2460a3b29947bda601a8e04a16c2f",
     "app/templates/activity_hub_anchor.png": "af4e7089ff29d1a39f9030988ccfb996eb0764ddb43f728a9cdfd3c85647e718",
+    "app/templates/activity_pb_clear.png": "8657e24067752de5899b2106e7d643f3d720eeebc6a983c5416a14b8833606e0",
     "app/templates/activity_pb_label.png": "39594070e74baeea2f302353dda9d5a99652af3b221329a7444e725c1bacd29e",
     "app/templates/chap_nhan.png": "62609e0a28d74b8c459e46a5e18360cd7523af0c55f996b52ae72910f0bf4967",
     "app/templates/chuan_bi.png": "919fa2578a1026f60434fb6f0efb5db884bb4386e23171e8676e8b6574101d3a",
@@ -94,9 +95,9 @@
     "assets/logo.svg": "5c3592fe2374b0a96013a4048eb4441d45d49060942fe430cd304f0a6b17468e",
     "VietGang SwordXStaff.cmd": "89e2ed64795e5f180d2092c2c9bb6451523402413d9e30a3c30797ccc3649f75",
     "CAI_DAT.cmd": "bd11d6694c3dba3487ae602ffc5c11e509bde115a71fa0a8a18222f41aa001cd",
-    "README.txt": "cefecbc4b182f54914d7484135a8891b05233b15f16989ee5128adcafc68f7ac",
-    "BAT_DAU_O_DAY.txt": "cefecbc4b182f54914d7484135a8891b05233b15f16989ee5128adcafc68f7ac",
-    "PHIEN_BAN.txt": "47d148cc21c964fcfd96a13f9993fa49f2e6348ae3b641004abad74678b34be0",
-    "CHANGELOG.txt": "b1032e4aed92502adf9c96a1454b656b5bd4994ea9a9a6e22470904535870a47"
+    "README.txt": "1291d11c7592214ae83fad56b82223e1f5f712143a6b86142cad05a5344187fb",
+    "BAT_DAU_O_DAY.txt": "1291d11c7592214ae83fad56b82223e1f5f712143a6b86142cad05a5344187fb",
+    "PHIEN_BAN.txt": "f151a4b8c891818ad7e504a225fb527643d319a8df1b3aaf2a39e6f08ca8c511",
+    "CHANGELOG.txt": "dfc13b7f7e5ac1a45a3f1dc151b52b87851101a18d98a1620b39cf03e0489234"
   }
 }

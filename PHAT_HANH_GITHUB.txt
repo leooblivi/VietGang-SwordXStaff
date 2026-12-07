@@ -1,6 +1,6 @@
 ﻿PHÁT HÀNH VIETGANG SWORDXSTAFF — dành cho chủ tool
 
-Bản hiện tại: v0.3.0. Repo: https://github.com/leooblivi/VietGang-SwordXStaff
+Bản hiện tại: v0.3.1. Repo: https://github.com/leooblivi/VietGang-SwordXStaff
 
 LẦN ĐẦU
 1. Repo công khai đã được tạo ở địa chỉ trên.

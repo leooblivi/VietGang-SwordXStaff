@@ -6,7 +6,7 @@ Công cụ Windows cho guild, hỗ trợ **Núi Cơ Thần · Khó** và **Di T�
 
 **[Tải bản mới nhất tại GitHub Releases](https://github.com/leooblivi/VietGang-SwordXStaff/releases/latest)**
 
-Chọn file **VietGang-SwordXStaff-v0.3.0-Portable.zip**. Bản này kèm Python và thư viện; **không cần cài Python, không cần Add to PATH**.
+Chọn file **VietGang-SwordXStaff-v0.3.1-Portable.zip**. Bản này kèm Python và thư viện; **không cần cài Python, không cần Add to PATH**.
 
 1. Giải nén toàn bộ ZIP vào một thư mục riêng.
 2. Mở **MO_VIETGANG.cmd**.
@@ -16,7 +16,11 @@ Chọn file **VietGang-SwordXStaff-v0.3.0-Portable.zip**. Bản này kèm Python
 6. Chọn ải và độ khó bằng thẻ ảnh ở Trang chủ, hoặc vào Phụ bản hằng ngày.
 7. Bấm **Chỉnh mục tiêu / Đồng bộ lượt** nếu cần nhập mốc trong game và đích muốn đạt, rồi bấm **Bắt đầu** ở thanh điều khiển phía dưới.
 
-## Mới trong v0.3.0
+## Sửa lỗi trong v0.3.1
+
+Sửa vòng lặp sau khi hoàn thành Cung Điện Biển Thường / Khó: tìm đúng thẻ ải khi danh sách giữ vị trí cuộn, nhận diện Nhật Ký dù có lớp phủ, giữ đúng độ khó và chặn đếm trùng khi chuyển cảnh.
+
+## Giao diện từ v0.3.0
 
 Giao diện xanh đêm và vàng, nền cảnh ải thật từ game, chọn ải bằng thẻ ảnh. Các nút Bắt đầu / Tạm dừng / Dừng luôn hiện khi cuộn; phần đồng bộ lượt và lịch sử được thu gọn.
 
