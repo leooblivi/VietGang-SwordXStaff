@@ -57,6 +57,7 @@ THR = {                                # per-template thresholds (tuned on the d
     "sea_palace_result": 0.88,
     "sea_palace_hard_family": 0.90,
     "sea_palace_hard_lobby": 0.94,
+    "activity_pb_clear": 0.92,
 }
 # Fixed fallback tap positions (canonical px)
 POS_RESULT_BAR = (650, 1523)
@@ -93,7 +94,7 @@ def load_templates(tpl_dir=TPL_DIR):
     return out
 
 
-def match(gray, tpl):
+def match(gray, tpl, full_height=False):
     """Multi-scale match inside the expected ROI. Returns (score, cx, cy, w, h)."""
     cx0, cy0 = tpl.x + tpl.w / 2.0, tpl.y + tpl.h / 2.0
     best = (-1.0, cx0, cy0, tpl.w, tpl.h)
@@ -101,6 +102,11 @@ def match(gray, tpl):
         th, tw = t.shape[:2]
         x0 = int(max(0, tpl.x - PAD)); y0 = int(max(0, tpl.y - PAD))
         x1 = int(min(W, tpl.x + tpl.w + PAD)); y1 = int(min(H, tpl.y + tpl.h + PAD))
+        if full_height:
+            # Daily-dungeon cards move by a whole row when the game restores
+            # the list's scroll position after a result. Keep the x bounds,
+            # but search the complete list above its bottom navigation.
+            y0, y1 = 130, 1450
         roi = gray[y0:y1, x0:x1]
         if roi.shape[0] < th or roi.shape[1] < tw:
             continue
@@ -123,6 +129,10 @@ class Detector:
             if only and n not in only:
                 continue
             res[n] = match(gray, t)
+        if self.hit(res, 'menu_tabs') and self.hit(res, 'pb_title'):
+            for name in {mode['menu_template'] for mode in MODES.values() if mode['enabled']}:
+                if name in res and not self.hit(res, name):
+                    res[name] = match(gray, self.t[name], full_height=True)
         # near-black loading screen (no template needed)
         dark = gray.mean() < 45 and (gray > 120).mean() < 0.01
         res["_dark"] = (1.0 if dark else 0.0, 0, 0, 0, 0)
@@ -143,8 +153,11 @@ class Detector:
             return "reward_warning", res["unclaimed_warning"]
         if hit("home_anchor"):
             return "game_home", res["home_anchor"]
-        if (hit("activity_hub_anchor") or hit("activity_pb_label")) and hit("activity_book"):
-            return "activity_hub", res["activity_hub_anchor"] if hit("activity_hub_anchor") else res["activity_pb_label"]
+        journal_anchors=('activity_hub_anchor','activity_pb_label','activity_pb_clear')
+        if hit('activity_book'):
+            for key in journal_anchors:
+                if hit(key):
+                    return 'activity_hub', res[key]
         if hit("daily_gifts_anchor"):
             return "daily_gifts", res["daily_gifts_anchor"]
         # popups on top of anything
@@ -179,6 +192,8 @@ class Detector:
         for mode in MODES.values():
             if mode['enabled'] and hit(mode['menu_template']):
                 return "menu", res[mode['menu_template']]
+        if hit('menu_tabs') and hit('pb_title'):
+            return 'menu_other', res['menu_tabs']
         if hit("map_vote"):
             return "mapvote", res["map_vote"]
         if hit("combat_hud"):
@@ -268,6 +283,7 @@ class Bot:
         self.runs = 0 if args.reset else load_progress().get("runs", 0)
         self.target = args.target
         self.run_open = False          # a run has started (prep/combat seen) and not yet counted
+        self.awaiting_requeue = False
         self.result_step = 0
         self.last_tap = {}             # state -> time
         self.last_known = time.time()
@@ -303,6 +319,7 @@ class Bot:
         if (not args.reset and session.get("runs") == self.runs
                 and session.get('selected_mode', DEFAULT_MODE) == self.mode['id']):
             self.run_open = bool(session.get("run_open", False))
+            self.awaiting_requeue = bool(session.get('awaiting_requeue', False))
             self.result_step = session.get("result_step", 0)
             self.run_started_at = session.get("run_started_at")
             self.result_liked_slots = session.get("result_liked_slots", [])
@@ -321,7 +338,7 @@ class Bot:
         return self.target > 0 and self.runs >= self.target
 
     def session(self):
-        return dict(run_open=self.run_open, result_step=self.result_step,
+        return dict(run_open=self.run_open, awaiting_requeue=self.awaiting_requeue, result_step=self.result_step,
                     run_started_at=self.run_started_at,
                     result_liked_slots=self.result_liked_slots,
                     result_likes_complete=self.result_likes_complete,
@@ -441,6 +458,12 @@ class Bot:
             self.publish_status()
             return state
 
+        if state == 'lobby':
+            # GameNavigation has verified the selected dungeon and difficulty.
+            # A combat-looking animation just after Back from results is not
+            # evidence that another round has started.
+            self.awaiting_requeue = False
+
         if not self.finishing and not self.skip_rewards and self.daily_purchase.handle(state, img, res):
             self.publish_status()
             return state
@@ -448,7 +471,9 @@ class Bot:
         if state != "unknown":
             self.last_known = now
             self.recovery_n = 0
-        if not self.finishing and state in ("prep", "prep_wait", "mapvote", "combat", "accept"):
+        if state in ('accept','prep','prep_wait'):
+            self.awaiting_requeue = False
+        if not self.finishing and not self.awaiting_requeue and state in ("prep", "prep_wait", "mapvote", "combat", "accept"):
             if not self.run_open:
                 self.run_open = True
                 self.run_started_at = now
@@ -534,6 +559,7 @@ class Bot:
         if self.run_open:
             self.runs += 1
             self.run_open = False
+            self.awaiting_requeue = True
             dur = (time.time() - self.run_started_at) if self.run_started_at else 0
             self.history.record(self.runs, dur, mode=self.mode['id'])
             save_progress(self.runs, self.target)
