@@ -196,5 +196,47 @@
   "y": 881,
   "w": 307,
   "h": 80
+ },
+ "sea_palace_menu": {
+  "x": 205,
+  "y": 1180,
+  "w": 485,
+  "h": 75
+ },
+ "sea_palace_family": {
+  "x": 154,
+  "y": 230,
+  "w": 425,
+  "h": 72
+ },
+ "sea_palace_normal_lobby": {
+  "x": 150,
+  "y": 230,
+  "w": 615,
+  "h": 72
+ },
+ "sea_palace_result": {
+  "x": 156,
+  "y": 3,
+  "w": 585,
+  "h": 130
+ },
+ "team_ready_wait": {
+  "x": 157,
+  "y": 1352,
+  "w": 455,
+  "h": 55
+ },
+ "sea_palace_hard_family": {
+  "x": 150,
+  "y": 230,
+  "w": 595,
+  "h": 72
+ },
+ "sea_palace_hard_lobby": {
+  "x": 150,
+  "y": 216,
+  "w": 615,
+  "h": 85
  }
 }
