@@ -7,7 +7,7 @@ import zipfile
 from app_version import VERSION,GITHUB_REPOSITORY
 ROOT=Path(__file__).resolve().parent
 OUTPUT=ROOT/'output'/f'VietGang-SwordXStaff-v{VERSION}.zip'
-ROOT_FILES=['launcher.py','bot_manager.py','dashboard.py','dashboard_v3.py','dashboard_actions.py',
+ROOT_FILES=['launcher.py','bot_manager.py','dashboard.py','dashboard_v3.py','dashboard_actions.py','game_ui.py',
             'profile_scan.py','user_guide.py','requirements.txt','HUONG_DAN.html',
             'app_version.py','update_ui.py','update_helper.py','python_runtime.py','start_tool.py']
 APP_FILES=['adbtools.py','auto_pb.py','run_control.py','process_lock.py','round_history.py',
@@ -49,7 +49,7 @@ pause
 exit /b 1
 '''
 README=f'''VIETGANG SWORDXSTAFF v{VERSION} — BẮT ĐẦU Ở ĐÂY
-Chạy Núi Cơ Thần · Khó trên Windows và LDPlayer 9.
+Chạy Núi Cơ Thần · Khó hoặc Di Tích Cung Điện Biển · Thường / Khó trên Windows và LDPlayer 9.
 
 CÀI LẦN ĐẦU
 1. Giải nén TOÀN BỘ ZIP vào một thư mục riêng. Không chạy ngay trong ZIP.
@@ -69,7 +69,7 @@ CHẠY HẰNG NGÀY
 6. Nhấp đúp VietGang SwordXStaff.cmd.
 7. Vào Kết nối LDPlayer → Kiểm tra kết nối. Nếu chưa tìm thấy ADB,
    chọn adb.exe trong thư mục cài LDPlayer rồi kiểm tra lại.
-8. Vào Phụ bản hằng ngày. Nhập số lượt hiện tại trong game và Đích muốn đạt,
+8. Vào Phụ bản hằng ngày, chọn ải và độ khó. Nhập số lượt hiện tại trong game và Đích muốn đạt,
    rồi bấm Đồng bộ lượt. Ví dụ hiện tại 14, đích 500: chạy thêm 486 lượt.
    Đích 0 = không giới hạn. Sau khi game reset tuần, đồng bộ lại mốc hiện tại.
 9. Nếu chỉ chạy thành tích: bật Chạy nhanh và Bỏ qua nhận thưởng.
@@ -186,7 +186,7 @@ def build(output=OUTPUT):
         files[name]=body.replace('\n','\r\n').encode('utf-8')
     for name,body in (('README.txt',README),('BAT_DAU_O_DAY.txt',README),
                       ('PHIEN_BAN.txt','v'+VERSION+'\n'),
-                      ('CHANGELOG.txt','v'+VERSION+'\nBản đầu cho guild: chạy ải, nhanh/bỏ Like, tùy chọn nhận quà, đồng bộ số lượt theo tuần, ước tính thời gian và cập nhật qua GitHub Releases hoặc ZIP.\n')):
+                      ('CHANGELOG.txt','v'+VERSION+'\nGiao diện game mới: nền cảnh ải thật, chọn ải bằng thẻ ảnh, nút điều khiển cố định khi cuộn. Thu gọn đồng bộ lượt và lịch sử; giữ các chế độ chạy, tiến độ và thiết lập cũ.\n')):
         files[name]=body.replace('\n','\r\n').encode('utf-8-sig')
     manifest=dict(format=1,version=VERSION,files={name:hashlib.sha256(body).hexdigest() for name,body in files.items()})
     with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as archive:

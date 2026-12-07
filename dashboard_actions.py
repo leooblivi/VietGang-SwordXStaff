@@ -15,13 +15,13 @@ class DashboardActions:
                 (ROOT / "stop.flag").touch()
         except OSError as error:
             self.notice_until = time.time() + 5
-            self.status.configure(text="Chưa gửi được lệnh dừng", text_color="#a56b18")
+            self.status.configure(text="Chưa gửi được lệnh dừng", text_color="#EEB86C")
             self.detail.configure(text=str(error)[:43])
             return
         self.closing = True
         self.pause.configure(state="disabled")
         self.resume.configure(state="disabled")
-        self.status.configure(text="Đang dừng bot và lưu tiến độ…", text_color="#a56b18")
+        self.status.configure(text="Đang dừng bot và lưu tiến độ…", text_color="#EEB86C")
         self.detail.configure(text="Cửa sổ sẽ tự đóng khi bot dừng xong")
         self.wait_for_stop()
 
@@ -38,7 +38,7 @@ class DashboardActions:
             os.startfile(ROOT / "rounds.log")
         except OSError:
             self.notice_until = time.time() + 5
-            self.status.configure(text="Chưa mở được file log", text_color="#a56b18")
+            self.status.configure(text="Chưa mở được file log", text_color="#EEB86C")
 
 
     def command(self, paused):
@@ -54,7 +54,7 @@ class DashboardActions:
             self.pending = paused
         except OSError as error:
             self.notice_until = time.time() + 5
-            self.status.configure(text="Không gửi được lệnh", text_color="#a56b18")
+            self.status.configure(text="Không gửi được lệnh", text_color="#EEB86C")
             self.detail.configure(text=str(error)[:43])
         self.refresh(schedule=False)
 

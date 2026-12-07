@@ -1,2 +1,2 @@
-﻿v0.1.1
-Bản đầu cho guild: chạy ải, nhanh/bỏ Like, tùy chọn nhận quà, đồng bộ số lượt theo tuần, ước tính thời gian và cập nhật qua GitHub Releases hoặc ZIP.
+﻿v0.3.0
+Giao diện game mới: nền cảnh ải thật, chọn ải bằng thẻ ảnh, nút điều khiển cố định khi cuộn. Thu gọn đồng bộ lượt và lịch sử; giữ các chế độ chạy, tiến độ và thiết lập cũ.

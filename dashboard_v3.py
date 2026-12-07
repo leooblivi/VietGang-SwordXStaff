@@ -24,10 +24,11 @@ from user_guide import SECTIONS,FAQ
 from app_version import VERSION
 from update_ui import UpdateActions
 
-BG='#F4F7FB'; WHITE='#FFFFFF'; INK='#183047'; MUTED='#718197'; LINE='#E2E9F1'
-TEAL='#087F75'; TEAL_HOVER='#08685F'; SOFT='#E2F4EF'; NAV='#142338'; AMBER='#A87124'
+BG='#0C1420'; WHITE='#F6EDD9'; INK='#F6EDD9'; MUTED='#A4B0C2'; LINE='#2D3B50'
+TEAL='#E6C16B'; TEAL_HOVER='#F0D68E'; SOFT='#243247'; NAV='#101B2C'; AMBER='#EEB86C'
+PANEL='#162235'
 STATES={'game_home':'Màn Nhà → Nhật Ký','root_page':'Về Nhà → Nhật Ký','activity_hub':'Nhật Ký → PB Hàng Ngày',
-        'daily_gifts':'Về danh sách phụ bản','menu':'Chọn Núi Cơ Thần · Khó','menu_other':'Đang tìm phụ bản',
+        'daily_gifts':'Về danh sách phụ bản','menu':'Chọn phụ bản','menu_other':'Đang tìm phụ bản',
         'lobby':'Sảnh phụ bản','matching':'Đang ghép đội','accept':'Chấp nhận đội','prep':'Chuẩn bị',
         'prep_wait':'Chờ đồng đội','mapvote':'Chọn bản đồ','combat':'Đang đánh','loading':'Đang tải',
         'result':'Like và xử lý kết quả','reward_confirm':'Xác nhận nhận thưởng',
@@ -42,13 +43,14 @@ class Dashboard(DashboardActions,UpdateActions):
         return ctk.CTkLabel(parent,text=text,text_color=color,font=ctk.CTkFont('Segoe UI',size,weight='bold' if bold else 'normal'),anchor='w',justify='left',**kwargs)
 
     def card(self,parent,**kwargs):
-        return ctk.CTkFrame(parent,fg_color=WHITE,corner_radius=16,border_width=1,border_color=LINE,**kwargs)
+        return ctk.CTkFrame(parent,fg_color=PANEL,corner_radius=14,border_width=1,border_color=LINE,**kwargs)
 
     def button(self,parent,text,command,secondary=False,**kwargs):
         height=kwargs.pop('height',38)
         return ctk.CTkButton(parent,text=text,command=command,height=height,corner_radius=9,
-             fg_color=SOFT if secondary else TEAL,hover_color='#CDEAE0' if secondary else TEAL_HOVER,
-             text_color=TEAL if secondary else WHITE,font=ctk.CTkFont('Segoe UI',13,weight='bold'),**kwargs)
+             fg_color=SOFT if secondary else TEAL,hover_color='#34455F' if secondary else TEAL_HOVER,
+             text_color=INK if secondary else '#15202E',text_color_disabled='#667489',
+             font=ctk.CTkFont('Segoe UI',13,weight='bold'),**kwargs)
 
     def __init__(self,root,manager=None):
         self.root,self.manager,self.closing=root,manager,False
@@ -57,25 +59,26 @@ class Dashboard(DashboardActions,UpdateActions):
         self.connection=ConnectionSettings(ROOT);self.images=[]
         self.goal=RunGoal(ROOT)
         self.reward_options=RewardOptions(ROOT)
-        root.title(APP_NAME);root.geometry('1000x740');root.minsize(920,680)
+        root.title(APP_NAME);root.geometry('1160x820');root.minsize(1040,760)
         root.configure(fg_color=BG);root.protocol('WM_DELETE_WINDOW',self.close)
         root.grid_columnconfigure(1,weight=1);root.grid_rowconfigure(0,weight=1)
         icon=ROOT/'assets'/'app.ico'
         if icon.exists():root.after(300,lambda:root.iconbitmap(str(icon)))
         self.logo=self.image('logo-128.png',(54,54));self.logo_small=self.image('logo-64.png',(36,36))
-        sidebar=ctk.CTkFrame(root,width=206,corner_radius=0,fg_color=NAV)
+        sidebar=ctk.CTkFrame(root,width=190,corner_radius=0,fg_color=NAV)
         sidebar.grid(row=0,column=0,sticky='nsew');sidebar.grid_propagate(False)
         ctk.CTkLabel(sidebar,text='',image=self.logo).pack(anchor='w',padx=24,pady=(24,9))
         self.label(sidebar,'VietGang',22,WHITE,True).pack(anchor='w',padx=24)
-        self.label(sidebar,'SwordXStaff',12,'#91A7BF').pack(anchor='w',padx=24,pady=(0,27))
+        self.label(sidebar,'SwordXStaff',12,TEAL).pack(anchor='w',padx=24,pady=(0,27))
         self.nav={}
         for key,text in (('home','Trang chủ'),('dungeon','Phụ bản hằng ngày'),('setup','Kết nối LDPlayer'),('guide','Hướng dẫn'),('updates','Phiên bản & cập nhật')):
-            btn=ctk.CTkButton(sidebar,text=text,command=lambda k=key:self.show_page(k),anchor='w',height=43,
+            btn=ctk.CTkButton(sidebar,text=text,command=lambda k=key:self.show_page(k),anchor='w',height=46,
                  corner_radius=10,fg_color='transparent',hover_color='#233C54',text_color='#C1D0DF',font=ctk.CTkFont('Segoe UI',13))
             btn.pack(fill='x',padx=14,pady=3);self.nav[key]=btn
         self.label(sidebar,'GUILD TOOLKIT',10,'#7891AA',True).pack(side='bottom',anchor='w',padx=24,pady=24)
 
         main=ctk.CTkFrame(root,corner_radius=0,fg_color=BG)
+        self.main=main
         main.grid(row=0,column=1,sticky='nsew');main.grid_columnconfigure(0,weight=1);main.grid_rowconfigure(1,weight=1)
         header=ctk.CTkFrame(main,fg_color='transparent',height=75)
         header.grid(row=0,column=0,sticky='ew',padx=28,pady=(20,9));header.grid_columnconfigure(0,weight=1)
@@ -95,11 +98,11 @@ class Dashboard(DashboardActions,UpdateActions):
         holder.grid(row=1,column=0,sticky='nsew',padx=28,pady=(5,10));holder.grid_rowconfigure(0,weight=1);holder.grid_columnconfigure(0,weight=1)
         self.pages={}
         for key in ('home','dungeon','setup','guide','updates'):
-            frame=ctk.CTkScrollableFrame(holder,fg_color=BG,corner_radius=0,scrollbar_button_color='#CCD7E4')
+            frame=ctk.CTkScrollableFrame(holder,fg_color=BG,corner_radius=0,scrollbar_button_color='#35445C',scrollbar_button_hover_color='#526683')
             frame.grid(row=0,column=0,sticky='nsew');frame.grid_columnconfigure(0,weight=1);self.pages[key]=frame
         self.build_home();self.build_dungeon();self.build_setup();self.build_guide();self.build_updates()
         footer=ctk.CTkFrame(main,fg_color='transparent')
-        footer.grid(row=2,column=0,sticky='ew',padx=31,pady=(0,13))
+        footer.grid(row=3,column=0,sticky='ew',padx=31,pady=(0,13))
         self.label(footer,'Chạy trên máy · Đóng app sẽ dừng công cụ',11,MUTED).pack(side='left')
         self.label(footer,'VietGang · v'+VERSION,11,MUTED).pack(side='right')
         self.show_page('home');self.refresh()
@@ -119,7 +122,7 @@ class Dashboard(DashboardActions,UpdateActions):
         tool=self.card(page);tool.grid(row=2,column=0,sticky='ew',pady=(0,13));tool.grid_columnconfigure(0,weight=1)
         self.label(tool,'PHỤ BẢN HẰNG NGÀY',10,TEAL,True).grid(row=0,column=0,sticky='w',padx=21,pady=(19,6))
         self.label(tool,'Chạy ải tự động',21,bold=True).grid(row=1,column=0,sticky='w',padx=21)
-        self.label(tool,'Núi Cơ Thần · Khó\nTự vào ải, Like và nhận thưởng.',13,MUTED).grid(row=2,column=0,sticky='w',padx=21,pady=(6,17))
+        self.label(tool,'Núi Cơ Thần · Khó\nDi Tích Cung Điện Biển · Thường / Khó',13,MUTED).grid(row=2,column=0,sticky='w',padx=21,pady=(6,17))
         self.button(tool,'Mở công cụ  →',lambda:self.show_page('dungeon'),width=155).grid(row=1,column=1,rowspan=2,padx=21)
         utilities=ctk.CTkFrame(page,fg_color='transparent');utilities.grid(row=3,column=0,sticky='ew',pady=(0,14));utilities.grid_columnconfigure((0,1),weight=1)
         for col,title,description,action in ((0,'Hồ sơ nhân vật','Quét ở màn Nhà hoặc kết quả.',self.request_scan),(1,'Chẩn đoán LDPlayer','Kiểm tra ADB và màn hình.',lambda:self.show_page('setup'))):
@@ -139,7 +142,7 @@ class Dashboard(DashboardActions,UpdateActions):
         self.label(card,'Phó bản',12,MUTED).grid(row=0,column=0,sticky='w',padx=20,pady=(17,6))
         self.mode_choice=tk.StringVar(value=selected_mode(ROOT)['label'])
         self.mode_combo=ctk.CTkOptionMenu(card,values=[m['label'] for m in MODES.values() if m['enabled']],variable=self.mode_choice,
-              command=self.change_mode,fg_color='#EDF2F8',button_color='#DDE7F1',button_hover_color='#CDDCEB',text_color=INK,dropdown_text_color=INK,dropdown_fg_color=WHITE,height=36,width=245)
+              command=self.change_mode,fg_color='#EDF2F8',button_color='#DDE7F1',button_hover_color='#CDDCEB',text_color=INK,dropdown_text_color=INK,dropdown_fg_color=WHITE,height=36,width=365)
         self.mode_combo.grid(row=1,column=0,sticky='w',padx=20,pady=(0,10))
         self.status=self.label(card,'Chưa chạy',12,TEAL,True)
         self.status.grid(row=0,column=1,sticky='e',padx=20,pady=(17,6))
@@ -228,7 +231,7 @@ class Dashboard(DashboardActions,UpdateActions):
         self.button(form,'Chọn file',self.pick_adb,secondary=True,width=98,height=37).grid(row=1,column=1,padx=(0,20))
         self.label(form,'Máy ảo / thiết bị',12,bold=True).grid(row=2,column=0,sticky='w',padx=20,pady=(17,7))
         self.serial_var=tk.StringVar(value=config.get('serial') or 'Tự động')
-        self.serial_menu=ctk.CTkComboBox(form,values=['Tự động'],variable=self.serial_var,height=37,border_color=LINE,fg_color=BG,button_color='#E2EAF3',text_color=INK,dropdown_fg_color=WHITE,dropdown_text_color=INK)
+        self.serial_menu=ctk.CTkComboBox(form,values=['Tự động'],variable=self.serial_var,height=37,border_color=LINE,fg_color=BG,button_color=SOFT,text_color=INK,dropdown_fg_color=PANEL,dropdown_text_color=INK)
         self.serial_menu.grid(row=3,column=0,sticky='ew',padx=20)
         row=ctk.CTkFrame(form,fg_color='transparent');row.grid(row=4,column=0,columnspan=2,sticky='w',padx=20,pady=19)
         self.check_button=self.button(row,'Kiểm tra kết nối',lambda:self.test_connection(),width=165)
@@ -267,7 +270,7 @@ class Dashboard(DashboardActions,UpdateActions):
         titles={'home':('Trang chủ','Các công cụ của guild, trong một app.'),'dungeon':('Phụ bản hằng ngày','Tự chạy ải, Like đồng đội và nhận thưởng.'),'setup':('Kết nối & thiết lập','Chuẩn bị LDPlayer một lần trước khi dùng.'),'guide':('Hướng dẫn cho member','Thiết lập từng bước, không cần thao tác dòng lệnh khi chạy.')}
         titles['updates']=('Phiên bản & cập nhật','Nhận bản mới và giữ nguyên dữ liệu của m.')
         self.page_title.configure(text=titles[key][0]);self.page_subtitle.configure(text=titles[key][1])
-        for name,button in self.nav.items():button.configure(fg_color='#245047' if name==key else 'transparent',text_color=WHITE if name==key else '#C1D0DF')
+        for name,button in self.nav.items():button.configure(fg_color='#2A3547' if name==key else 'transparent',text_color=TEAL if name==key else '#B7C4D6')
 
     def notify(self,title,detail='',page=None):
         self.notice_until=time.time()+6
@@ -287,8 +290,18 @@ class Dashboard(DashboardActions,UpdateActions):
         path.touch() if self.after_round.get() else path.unlink(missing_ok=True)
 
     def change_mode(self,label):
+        if self.manager and self.manager.is_running():
+            self.mode_choice.set(selected_mode(ROOT)['label'])
+            self.notify('Dừng bot trước khi đổi ải','Dừng công cụ, chọn phụ bản rồi bấm Bắt đầu.')
+            return
         for mode in MODES.values():
-            if mode['label']==label:save_mode(ROOT,mode['id']);break
+            if mode['label']==label:
+                try:
+                    save_mode(ROOT,mode['id'])
+                except (OSError, RuntimeError) as error:
+                    self.mode_choice.set(selected_mode(ROOT)['label'])
+                    self.notify('Chưa đổi được phụ bản',str(error))
+                break
 
     def set_auto_buy(self):
         if self.manager and self.manager.is_running():return
@@ -402,7 +415,8 @@ class Dashboard(DashboardActions,UpdateActions):
         if request.exists():request.unlink(missing_ok=True);self.root.deiconify();self.root.lift()
         data=read_json(ROOT/'status.json');progress=read_json(ROOT/'app'/'progress.json');daily=read_json(ROOT/'daily_rewards.json')
         self.history.refresh();self.update_profile()
-        runs=max(data.get('runs',0),progress.get('runs',0),max(self.history.entries,default=0));stats=self.history.summary()
+        runs=max(data.get('runs',0),progress.get('runs',0),max(self.history.entries,default=0))
+        stats=self.history.summary(selected_mode(ROOT)['id'])
         self.count.configure(text=str(runs));self.average.configure(text=format_duration(stats['average_seconds']))
         bought=daily.get('days',{}).get(game_day(),{}).get('bought',0);self.daily.configure(text=f'{bought} / 2')
         goal=self.goal.progress(runs)
@@ -424,13 +438,15 @@ class Dashboard(DashboardActions,UpdateActions):
         milestone=goal['next_milestone']
         self.goal_milestone.configure(text=f'Mốc tiếp: {milestone[0]} — {milestone[1]} · còn {max(0,milestone[0]-runs)} lượt' if milestone else 'Đã đủ mốc 500 — Người Tiên Phong')
         self.after_round.set((ROOT/'pause-after-round.flag').exists())
-        if self.history.signature!=self.history_signature:
-            self.history_signature=self.history.signature
-            rows=sorted(self.history.entries.values(),key=lambda row:row['round'],reverse=True)[:4]
+        signature=(self.history.signature, selected_mode(ROOT)['id'])
+        if signature!=self.history_signature:
+            self.history_signature=signature
+            rows=stats['recent'][:4]
             for index,label in enumerate(self.recent_labels):
                 row=rows[index] if index<len(rows) else None
                 label.configure(text=f"#{row['round']}       {row['completed_at'][11:]}       {format_duration(row['duration_seconds'])}" if row else '—')
         running=self.manager.is_running() if self.manager else False
+        self.mode_combo.configure(state='disabled' if running else 'normal')
         self.update_controls(running)
         live=running and time.time()-data.get('heartbeat',0)<30
         paused=data.get('mode')=='paused';requested=(ROOT/'pause.flag').exists()
@@ -457,12 +473,15 @@ class Dashboard(DashboardActions,UpdateActions):
             elif goal['reached'] and cleanup:message,color,detail='Hoàn tất lượt cuối',TEAL,('Bỏ nhận thưởng rồi về sảnh và dừng.' if skip else 'Nhận thưởng rồi về sảnh và dừng.')
             elif not running and data.get('mode') in ('crashed','running','recovering','error'):
                 message,color,detail='Bot đã dừng do lỗi',AMBER,data.get('runtime_error') or data.get('error') or 'Bot thoát bất thường. Xem error.log; tiến độ vẫn được giữ để chạy tiếp.'
-            elif not running:message,color,detail='Chưa chạy',MUTED,'Bắt đầu từ màn Nhà hoặc màn phụ bản.'
+            elif not running:message,color,detail='Sẵn sàng',TEAL,'Để game ở màn Nhà hoặc Phụ bản, rồi bấm Bắt đầu.'
             elif not live:message,color,detail='Đang khởi động',TEAL,'Đang kết nối công cụ…'
             elif requested:message,color,detail='Đã tạm dừng',AMBER,'Bấm Tiếp tục khi muốn chạy lại.'
             elif data.get('mode')=='recovering':message,color,detail='Đang phục hồi',AMBER,data.get('recovery_message') or data.get('runtime_error') or data.get('error') or ''
             elif data.get('mode')=='error':message,color,detail='Đang kết nối lại',AMBER,data.get('error') or ''
-            else:message,color,detail='Đang chạy',TEAL,STATES.get(data.get('state'),'Đang nhận diện màn hình')
+            else:
+                message,color,detail='Đang chạy',TEAL,STATES.get(data.get('state'),'Đang nhận diện màn hình')
+                if data.get('state') in ('menu','menu_other','lobby'):
+                    detail += ' · ' + selected_mode(ROOT)['label']
             if requested and data.get('runtime_error'):detail=data['runtime_error']
             elif requested and daily.get('last_message'):detail=daily['last_message']
             self.status.configure(text=message,text_color=color);self.detail.configure(text=detail)

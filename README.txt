@@ -1,5 +1,5 @@
-﻿VIETGANG SWORDXSTAFF v0.1.1 — BẮT ĐẦU Ở ĐÂY
-Chạy Núi Cơ Thần · Khó trên Windows và LDPlayer 9.
+﻿VIETGANG SWORDXSTAFF v0.3.0 — BẮT ĐẦU Ở ĐÂY
+Chạy Núi Cơ Thần · Khó hoặc Di Tích Cung Điện Biển · Thường / Khó trên Windows và LDPlayer 9.
 
 CÀI LẦN ĐẦU
 1. Giải nén TOÀN BỘ ZIP vào một thư mục riêng. Không chạy ngay trong ZIP.
@@ -19,7 +19,7 @@ CHẠY HẰNG NGÀY
 6. Nhấp đúp VietGang SwordXStaff.cmd.
 7. Vào Kết nối LDPlayer → Kiểm tra kết nối. Nếu chưa tìm thấy ADB,
    chọn adb.exe trong thư mục cài LDPlayer rồi kiểm tra lại.
-8. Vào Phụ bản hằng ngày. Nhập số lượt hiện tại trong game và Đích muốn đạt,
+8. Vào Phụ bản hằng ngày, chọn ải và độ khó. Nhập số lượt hiện tại trong game và Đích muốn đạt,
    rồi bấm Đồng bộ lượt. Ví dụ hiện tại 14, đích 500: chạy thêm 486 lượt.
    Đích 0 = không giới hạn. Sau khi game reset tuần, đồng bộ lại mốc hiện tại.
 9. Nếu chỉ chạy thành tích: bật Chạy nhanh và Bỏ qua nhận thưởng.

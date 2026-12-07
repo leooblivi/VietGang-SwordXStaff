@@ -42,7 +42,9 @@ CHUẨN BỊ GAME MỘT LẦN
   Xem HUONG_DAN.html nếu cần hình minh họa.
 
 CHẠY
-- Mở Phụ bản hằng ngày, chọn Núi Cơ Thần · Khó.
+- Mở Phụ bản hằng ngày, chọn Núi Cơ Thần · Khó hoặc Di Tích Cung Điện Biển · Thường / Khó.
+- Muốn đổi ải: dừng bot rồi chọn lại. Mục tiêu thành tích dùng chung;
+  thời gian trung bình và lịch sử hiển thị riêng theo ải đang chọn.
 - Nhập Hiện tại trong game và Đích → Đồng bộ lượt. Đích 0 = chạy không giới hạn.
 - Muốn chạy thành tích nhanh: bật Chạy nhanh + Bỏ qua nhận thưởng.
 - Để game ở màn Nhà hoặc màn phụ bản → Bắt đầu.

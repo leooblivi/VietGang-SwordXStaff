@@ -1,19 +1,24 @@
 # VietGang SwordXStaff
 
-Công cụ Windows cho guild, hiện hỗ trợ **Núi Cơ Thần · Khó** trên LDPlayer 9.
+Công cụ Windows cho guild, hỗ trợ **Núi Cơ Thần · Khó** và **Di Tích Cung Điện Biển · Thường / Khó** trên LDPlayer 9.
 
 ## Tải và mở bản Portable
 
 **[Tải bản mới nhất tại GitHub Releases](https://github.com/leooblivi/VietGang-SwordXStaff/releases/latest)**
 
-Chọn file **VietGang-SwordXStaff-v0.1.1-Portable.zip**. Bản này kèm Python và thư viện; **không cần cài Python, không cần Add to PATH**.
+Chọn file **VietGang-SwordXStaff-v0.3.0-Portable.zip**. Bản này kèm Python và thư viện; **không cần cài Python, không cần Add to PATH**.
 
 1. Giải nén toàn bộ ZIP vào một thư mục riêng.
 2. Mở **MO_VIETGANG.cmd**.
 3. Cài LDPlayer 9 và tự đăng nhập game nếu máy chưa có. Chọn tiếng Việt.
 4. LDPlayer: Cài đặt → Mục khác → Debug ADB → Mở kết nối cục bộ; Lưu và khởi động lại khi được yêu cầu. Hiển thị: 1600 × 900, DPI 240.
 5. Trong tool: Kết nối LDPlayer → Kiểm tra kết nối.
-6. Phụ bản hằng ngày → nhập số lượt hiện tại, đích muốn đạt → Đồng bộ lượt → Bắt đầu.
+6. Chọn ải và độ khó bằng thẻ ảnh ở Trang chủ, hoặc vào Phụ bản hằng ngày.
+7. Bấm **Chỉnh mục tiêu / Đồng bộ lượt** nếu cần nhập mốc trong game và đích muốn đạt, rồi bấm **Bắt đầu** ở thanh điều khiển phía dưới.
+
+## Mới trong v0.3.0
+
+Giao diện xanh đêm và vàng, nền cảnh ải thật từ game, chọn ải bằng thẻ ảnh. Các nút Bắt đầu / Tạm dừng / Dừng luôn hiện khi cuộn; phần đồng bộ lượt và lịch sử được thu gọn.
 
 Mở app chưa chạy bot. Đóng app sẽ dừng bot và giữ tiến độ; thu nhỏ vẫn chạy.
 Không chạy trực tiếp từ ZIP và không xóa riêng thư mục `_runtime`.
