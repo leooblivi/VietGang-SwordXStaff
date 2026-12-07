@@ -186,7 +186,7 @@ def build(output=OUTPUT):
         files[name]=body.replace('\n','\r\n').encode('utf-8')
     for name,body in (('README.txt',README),('BAT_DAU_O_DAY.txt',README),
                       ('PHIEN_BAN.txt','v'+VERSION+'\n'),
-                      ('CHANGELOG.txt','v'+VERSION+'\nGiao diện game mới: nền cảnh ải thật, chọn ải bằng thẻ ảnh, nút điều khiển cố định khi cuộn. Thu gọn đồng bộ lượt và lịch sử; giữ các chế độ chạy, tiến độ và thiết lập cũ.\n')):
+                      ('CHANGELOG.txt','v'+VERSION+'\nSửa tự chạy lại Cung Điện Biển Thường / Khó sau khi hoàn thành: nhận diện thẻ ải ở vị trí cuộn, vào đúng Nhật Ký thay vì quay về Nhà, giữ đúng độ khó khi ghép lại. Chặn đếm trùng lượt do hình chuyển cảnh sau kết quả. Giữ tiến độ và thiết lập cũ.\n')):
         files[name]=body.replace('\n','\r\n').encode('utf-8-sig')
     manifest=dict(format=1,version=VERSION,files={name:hashlib.sha256(body).hexdigest() for name,body in files.items()})
     with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as archive:

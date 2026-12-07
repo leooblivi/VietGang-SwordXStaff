@@ -1,2 +1,2 @@
-﻿v0.3.0
-Giao diện game mới: nền cảnh ải thật, chọn ải bằng thẻ ảnh, nút điều khiển cố định khi cuộn. Thu gọn đồng bộ lượt và lịch sử; giữ các chế độ chạy, tiến độ và thiết lập cũ.
+﻿v0.3.1
+Sửa tự chạy lại Cung Điện Biển Thường / Khó sau khi hoàn thành: nhận diện thẻ ải ở vị trí cuộn, vào đúng Nhật Ký thay vì quay về Nhà, giữ đúng độ khó khi ghép lại. Chặn đếm trùng lượt do hình chuyển cảnh sau kết quả. Giữ tiến độ và thiết lập cũ.
