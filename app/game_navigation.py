@@ -4,14 +4,15 @@ from automation_modes import selected_mode
 
 
 class GameNavigation:
-    def __init__(self, directory, tap, hit):
+    def __init__(self, directory, tap, hit, mode=None):
         self.directory, self.tap, self.hit = directory, tap, hit
+        self.mode = mode
         self.last_action = 0
         self.last_action_state = None
         self.fast_mode = False
 
     def handle(self, state, res):
-        mode = selected_mode(self.directory)
+        mode = self.mode or selected_mode(self.directory)
         action = None
         if state == "game_home":
             action = (272, 1560, 40, 24, "Nhat Ky: icon thu hai")
@@ -28,9 +29,11 @@ class GameNavigation:
             else:
                 # The game may still be loading a card. Never choose an arbitrary dungeon.
                 return True
-        elif state == "lobby" and not self.hit(res, mode["lobby_template"]):
-            if self.hit(res, mode["family_template"]):
-                action = (700, 1530, 100, 30, "chon do kho Kho")
+        elif state == "lobby" and not any(self.hit(res, key) for key in
+                                         mode.get('lobby_templates', (mode['lobby_template'],))):
+            if any(self.hit(res, key) for key in mode.get('family_templates', (mode['family_template'],))):
+                x, y = mode['difficulty_position']
+                action = (x, y, 100, 30, "chon do kho " + mode['difficulty'])
             else:
                 action = (89, 1530, 35, 30, "ve danh sach pho ban")
         if action is None:

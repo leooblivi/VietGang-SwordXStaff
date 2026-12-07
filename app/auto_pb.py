@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-auto_pb.py - Tu dong chay PB "Nui Co Than-Kho" (portrait, LDPlayer, qua ADB) cho den khi du N luot.
+auto_pb.py - Tu dong chay phu ban da chon (portrait, LDPlayer, qua ADB).
 
 Chay:  python auto_pb.py                 (khong gioi han)
        python auto_pb.py --target 50
@@ -26,7 +26,7 @@ from daily_rewards import DailyRewards
 from daily_purchase import DailyPurchase
 from game_navigation import GameNavigation
 from character_profile import CharacterProfile
-from automation_modes import selected_mode
+from automation_modes import DEFAULT_MODE, MODES, selected_mode
 from recovery_watchdog import RecoveryWatchdog
 from reward_options import RewardOptions
 
@@ -40,7 +40,7 @@ SCALES = (0.8, 0.85, 0.9, 0.95, 1.0, 1.05, 1.1, 1.15, 1.2)
 PAD = 140                              # search padding (canonical px) around where the template was cropped
 DEFAULT_THR = 0.70
 THR = {                                # per-template thresholds (tuned on the demo video)
-    "ghep": 0.76, "huy_ghep": 0.76, "chap_nhan": 0.75, "chuan_bi": 0.80, "huy_chuan_bi": 0.75,
+    "ghep": 0.76, "huy_ghep": 0.76, "chap_nhan": 0.88, "chuan_bi": 0.80, "huy_chuan_bi": 0.75,
     "loading": 0.62, "map_vote": 0.75, "combat_hud": 0.75, "profile": 0.75,
     "result_title": 0.70, "result_bar": 0.70, "result_back": 0.60,
     "menu_tabs": 0.85, "menu_banner": 0.72, "pb_title": 0.75,
@@ -52,6 +52,11 @@ THR = {                                # per-template thresholds (tuned on the d
     "home_anchor": 0.92, "activity_hub_anchor": 0.93, "activity_book": 0.92,
     "daily_gifts_anchor": 0.93, "nui_co_than_hard_lobby": 0.88, "nui_co_than_family": 0.86,
     "activity_pb_label": 0.92, "root_home_tab": 0.94,
+    "sea_palace_menu": 0.89, "sea_palace_family": 0.90,
+    "sea_palace_normal_lobby": 0.94, "team_ready_wait": 0.90,
+    "sea_palace_result": 0.88,
+    "sea_palace_hard_family": 0.90,
+    "sea_palace_hard_lobby": 0.94,
 }
 # Fixed fallback tap positions (canonical px)
 POS_RESULT_BAR = (650, 1523)
@@ -148,8 +153,17 @@ class Detector:
         # result (victory) screen
         if hit("result_title") or hit("result_bar"):
             return "result", res["result_bar"] if hit("result_bar") else res["result_title"]
+        if hit('sea_palace_result') and hit('result_back'):
+            return 'result', res['sea_palace_result']
+        # Reward controls identify the result independently of the dungeon's
+        # name or title wrapping (normal/hard can have different line breaks).
+        if hit('result_back') and (hit('reward_claim') or hit('reward_received')):
+            key = 'reward_claim' if hit('reward_claim') else 'reward_received'
+            return 'result', res[key]
         if hit("chap_nhan"):
             return "accept", res["chap_nhan"]
+        if hit("team_ready_wait"):
+            return "prep_wait", res["team_ready_wait"]
         # prep room: Chuan Bi vs Huy Chuan Bi (never tap the cancel one)
         if hit("chuan_bi") or hit("huy_chuan_bi"):
             if sc("chuan_bi") >= sc("huy_chuan_bi") + 0.03 and hit("chuan_bi"):
@@ -162,8 +176,9 @@ class Detector:
                 return "lobby", res["ghep"]
             if hit("huy_ghep") and sc("huy_ghep") > sc("ghep"):
                 return "matching", res["huy_ghep"]
-        if hit("menu_banner"):
-            return "menu", res["menu_banner"]
+        for mode in MODES.values():
+            if mode['enabled'] and hit(mode['menu_template']):
+                return "menu", res[mode['menu_template']]
         if hit("map_vote"):
             return "mapvote", res["map_vote"]
         if hit("combat_hud"):
@@ -271,7 +286,8 @@ class Bot:
         self.reward_pending = False
         self.reward_claim_recorded = False
         self.control = RunControl(os.path.dirname(HERE))
-        self.navigation = GameNavigation(os.path.dirname(HERE), self.tap, Detector.hit)
+        self.mode = selected_mode(os.path.dirname(HERE))
+        self.navigation = GameNavigation(os.path.dirname(HERE), self.tap, Detector.hit, self.mode)
         self.character = CharacterProfile(os.path.dirname(HERE))
         self.history = RoundHistory(os.path.dirname(HERE))
         self.daily_rewards = DailyRewards(os.path.dirname(HERE))
@@ -284,7 +300,8 @@ class Bot:
         if not args.reset and self.history.entries:
             self.runs = max(self.runs, max(self.history.entries))
         session = self.control.read_session()
-        if not args.reset and session.get("runs") == self.runs:
+        if (not args.reset and session.get("runs") == self.runs
+                and session.get('selected_mode', DEFAULT_MODE) == self.mode['id']):
             self.run_open = bool(session.get("run_open", False))
             self.result_step = session.get("result_step", 0)
             self.run_started_at = session.get("run_started_at")
@@ -316,7 +333,7 @@ class Bot:
                     finishing=self.finishing,result_cleanup_pending=self.result_cleanup_pending,
                     runtime_error=self.runtime_error,
                     recovery_message=self.recovery.notice,
-                    selected_mode=selected_mode(os.path.dirname(HERE))["id"])
+                    selected_mode=self.mode['id'])
 
     def checkpoint(self):
         paused_for = self.control.checkpoint(self.runs, self.target, self.last_state, **self.session())
@@ -485,17 +502,6 @@ class Bot:
                         self.mark("reward_confirm")
                         log("[REWARD] Luot %d: xac nhan dung 1 luot thuong dang co." % self.runs)
 
-        elif state == "menu":
-            if self.finishing:
-                return "done"
-            if self.can_tap("menu", 3):
-                self.tap(m[1], m[2] + 40, 150, 40, "banner Nui Co Than"); self.mark("menu")
-
-        elif state == "menu_other":
-            # PB Hang Ngay tabs visible but banner not found -> tap banner position from template meta
-            if self.can_tap("menu", 4) and not self.finishing:
-                self.tap(*POS_MENU_BANNER, w=150, h=40, why="banner(fallback)"); self.mark("menu")
-
         elif state == "unknown":
             self.unknown_handler(img)
 
@@ -529,14 +535,14 @@ class Bot:
             self.runs += 1
             self.run_open = False
             dur = (time.time() - self.run_started_at) if self.run_started_at else 0
-            self.history.record(self.runs, dur)
+            self.history.record(self.runs, dur, mode=self.mode['id'])
             save_progress(self.runs, self.target)
             if self.reached_target():
                 self.finishing = True
                 self.result_cleanup_pending = True
             self.publish_status()
             log("=== HOAN THANH LUOT %d/%s (mat %.0fs) | TB %s ===" %
-                (self.runs, self.target_label, dur, format_duration(self.history.summary()["average_seconds"])))
+                (self.runs, self.target_label, dur, format_duration(self.history.summary(self.mode['id'])["average_seconds"])))
             self.result_step = 0
             self.result_like_wait_until = time.time() + 3
             if self.reached_target():
@@ -696,7 +702,7 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     except Exception:
         pass
-    ap = argparse.ArgumentParser(description="Auto PB Nui Co Than-Kho (LDPlayer + ADB)")
+    ap = argparse.ArgumentParser(description="Auto phu ban da chon (LDPlayer + ADB)")
     ap.add_argument("--target", type=int, default=0, help="so luot can dat; 0 = khong gioi han (mac dinh)")
     ap.add_argument("--adb", help="duong dan adb.exe (hoac dat bien moi truong ADB_PATH)")
     ap.add_argument("--serial", help="vd emulator-5554 hoac 127.0.0.1:5555")

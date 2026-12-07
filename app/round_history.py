@@ -57,13 +57,20 @@ class RoundHistory:
             self.all_entries = {}
             self.signature = None
 
-    def summary(self):
-        durations = [r["duration_seconds"] for r in self.all_entries.values()
+    def summary(self, mode=None):
+        def belongs(row):
+            # Rows written before multiple dungeons existed belong to Núi Cơ Thần.
+            return mode is None or row.get('mode', 'nui_co_than_hard') == mode
+        durations = [r["duration_seconds"] for r in self.all_entries.values() if belongs(r)
                      if r.get("duration_seconds") is not None]
-        recent = sorted(self.entries.values(), key=lambda r: r["round"], reverse=True)[:8]
+        recent = sorted((r for r in self.entries.values() if belongs(r)), key=lambda r: r["round"], reverse=True)[:8]
         rows = sorted(self.all_entries.values(), key=lambda r: r['completed_at'])
         cycles = []
         for previous, current in zip(rows, rows[1:]):
+            if not belongs(previous) or not belongs(current):
+                continue
+            if previous.get('mode', 'nui_co_than_hard') != current.get('mode', 'nui_co_than_hard'):
+                continue
             if current.get('counter_epoch') != previous.get('counter_epoch') or current['round'] != previous['round'] + 1:
                 continue
             try:
@@ -102,7 +109,7 @@ class RoundHistory:
         temporary.write_text("".join(lines), encoding="utf-8")
         os.replace(temporary, self.log_path)
 
-    def record(self, number, duration, completed_at=None, source="measured"):
+    def record(self, number, duration, completed_at=None, source="measured", mode=None):
         self.refresh()
         if number in self.entries:
             return False
@@ -111,6 +118,8 @@ class RoundHistory:
         row = dict(round=number, completed_at=completed_at or time.strftime("%Y-%m-%d %H:%M:%S"),
                    duration_seconds=round(duration, 3) if duration is not None else None,
                    source=source)
+        if mode is not None:
+            row['mode'] = mode
         if self.counter_epoch is not None:
             row['counter_epoch'] = self.counter_epoch
         with self.path.open("a", encoding="utf-8") as stream:
